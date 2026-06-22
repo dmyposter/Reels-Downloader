@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Downloader Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{background:#0f172a;color:#fff}
+.hero{min-height:100vh;padding:40px;background:radial-gradient(circle at top left,#7c3aed 0%,transparent 35%),radial-gradient(circle at bottom right,#ec4899 0%,transparent 35%)}
+.wrap{max-width:1100px;margin:auto}
+.badge{display:inline-block;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.08)}
+h1{font-size:60px;margin:20px 0}
+.grad{background:linear-gradient(90deg,#7c3aed,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{background:rgba(255,255,255,.08);padding:25px;border-radius:24px;backdrop-filter:blur(20px)}
+.tabs{display:flex;gap:10px;margin-bottom:15px}
+.tab{padding:10px 20px;background:#1e293b;border-radius:12px;cursor:pointer}
+.active{background:linear-gradient(90deg,#7c3aed,#ec4899)}
+.row{display:flex;gap:10px}
+input,select{flex:1;padding:15px;border-radius:12px;border:none}
+button,.btn{padding:15px 25px;border:none;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;font-weight:bold;cursor:pointer;text-decoration:none}
+.status,.result{margin-top:15px}
+.result{display:none}
+video{width:100%;max-height:400px;border-radius:12px;margin:10px 0}
+.features{padding:60px 20px;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+.f{background:#172033;padding:20px;border-radius:16px}
+@media(max-width:768px){h1{font-size:38px}.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<section class="hero">
+<div class="wrap">
+<span class="badge">🚀 Instagram & YouTube Downloader</span>
+<h1>Download <span class="grad">Reels & Videos</span> In Seconds</h1>
+
+<div class="card">
+<div class="tabs">
+<div class="tab active">YouTube</div>
+<div class="tab">Instagram</div>
+</div>
+
+<div class="row">
+<input id="url" type="url" placeholder="Paste URL here">
+<button onclick="fetchVideo()">Fetch</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<div id="qualityWrap" style="display:none;margin-top:10px">
+<select id="quality"></select>
+</div>
+
+<div class="result" id="result">
+<h3 id="title"></h3>
+<video id="preview" controls></video>
+<br><br>
+<a id="downloadBtn" class="btn">Download Video</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="features">
+<div class="grid">
+<div class="f">⚡ Ultra Fast Downloads</div>
+<div class="f">🎥 HD & 4K Support</div>
+<div class="f">🔒 Safe & Secure</div>
+<div class="f">📱 Mobile Friendly</div>
+<div class="f">☁️ Cloud Powered</div>
+<div class="f">∞ Unlimited Downloads</div>
+</div>
+</section>
+
+<script>
+const BASE = window.location.origin;
+let currentUrl='';
+
+async function fetchVideo(){
+ const url=document.getElementById('url').value.trim();
+ if(!url)return;
+ currentUrl=url;
+ document.getElementById('status').innerHTML='Fetching video...';
+
+ try{
+   const res=await fetch(`${BASE}/api/info?url=${encodeURIComponent(url)}`);
+   const data=await res.json();
+
+   if(!res.ok) throw new Error(data.error);
+
+   document.getElementById('title').innerText=data.title;
+   document.getElementById('preview').src=data.video_url;
+
+   if(data.qualities?.length){
+      qualityWrap.style.display='block';
+      quality.innerHTML=data.qualities.map(q=>`<option>${q.label}</option>`).join('');
+   }
+
+   updateDownload();
+   document.getElementById('result').style.display='block';
+   document.getElementById('status').innerHTML='✅ Ready';
+ }catch(e){
+   document.getElementById('status').innerHTML='❌ '+e.message;
+ }
+}
+
+function updateDownload(){
+ const q=document.getElementById('quality').value;
+ document.getElementById('downloadBtn').href=`${BASE}/api/download?url=${encodeURIComponent(currentUrl)}&quality=${encodeURIComponent(q||'')}`;
+}
+
+document.addEventListener('change',e=>{
+ if(e.target.id==='quality') updateDownload();
+});
+</script>
+</body>
+</html>
